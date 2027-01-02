@@ -1,0 +1,49 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           cargo 1.0
+PortGroup           github 1.0
+
+name                opencode-native
+revision            0
+
+github.setup        anomalyco opencode 0.1.0-preview.12 cli-rs-v
+github.tarball_from archive
+
+categories          llm
+platforms           {darwin any >= 22}
+maintainers         {breun @breun} \
+                    openmaintainer
+license             MIT
+supported_archs     x86_64 arm64
+universal_variant   no
+
+description         OpenCode native, a Rust terminal client for OpenCode
+long_description    OpenCode native is a terminal client for OpenCode, written in Rust. It \
+                    looks and works like the OpenCode TUI and talks to the OpenCode server \
+                    over HTTP.
+
+homepage            https://github.com/anomalyco/opencode/tree/dev/packages/cli-rs
+
+checksums           rmd160  8907e9c87a9864d71bf1f0b2add3d932e5a4fc4c \
+                    sha256  6555a7b7d056ad86fe7940220dcc761754c6fda75ec0293b30fd53ee96fd4d15 \
+                    size    126884371
+
+worksrcdir          opencode-${git.branch}
+
+# Build via bun wrapper: https://github.com/anomalyco/opencode/tree/dev/packages/cli-rs#build-and-run
+depends_build       port:bun
+build.cmd           ${prefix}/bin/bun
+build.pre_args      {}
+build.target        {}
+build.args          run --cwd packages/cli-rs cargo build --release --locked --bin opencode-native
+build.env-append    OPENCODE_VERSION=${version}
+
+destroot {
+    xinstall -m 0755 \
+        ${worksrcpath}/packages/cli-rs/target/[cargo.rust_platform]/release/opencode-native \
+        ${destroot}${prefix}/bin/
+}
+
+# The client uses the TypeScript OpenCode server: https://github.com/anomalyco/opencode/tree/dev/packages/cli-rs#server
+depends_run         port:opencode
